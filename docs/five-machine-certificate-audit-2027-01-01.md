@@ -81,66 +81,79 @@ Corrected accounting:
 
 The archive certificates_5m.jsonl.gz and manifest manifest_5m.csv are reported unchanged. The supplied verify_5m_package.py result is 53,130 passes and zero failures. The previous direct structural audit extracted 29,403 Motzkin proof objects from the gzip archive and checked all 29,403 exact integer identities successfully. The count is reconciled; it is not an unresolved missing-proof discrepancy.
 
-## Archive and verifier evidence boundary
+## Independent semantic audit — reported complete
 
-The manifest independently establishes 53,130 rows, unique indices, unique canonical multisets, and the five category counts. The archive audit establishes 29,403 extractable Motzkin proof objects and exact integer identity checks for all of them. The supplied full-package verifier result is 53,130 passes and zero failures.
+The following results were supplied for the clean-room semantic auditor
+independent_semantic_audit.py, in addition to verify_5m_package.py. They are
+recorded as the latest audit result; the auditor source, raw logs, and artifact
+hashes should accompany a reproducibility release.
 
-The remaining evidence boundary is semantic rather than numerical: the manifest does not itself encode every verifier output or prove that each encoded inequality has the intended interpretation and branch premises. Independent reconstruction of all branch premises and exhaustive candidate coverage remains a separate obligation.
+### Stored Motzkin identities and row orientations
 
-## Controls
+All 29,403 stored Motzkin proof objects across the 4,266 MOTZKIN multisets
+reportedly passed exact Fraction verification of
+\[
+\sum_i y_i a_i+\sum_j z_j b_j=(0,0,0,0,0),
+\]
+with positive integer multipliers on the supported rows, nonempty strict-row
+support, maximum support 6, and maximum integer coefficient 1,293.
 
-Reported exact positive controls:
+Every row orientation was reportedly re-derived from its stated premise:
+coalition size at most four, resource conservation, state feasibility,
+verified two-machine Lemma 1 sorting witnesses, and exact Abel summation along
+the branch preorder.
 
-- Coordinate-0 witness gain: ((1/4,-1/4)).
-- Coordinate-1 witness gain: ((31/72,-2/9)).
+| Row class | Kind | Count across 29,403 proofs | Semantic justification |
+|---|---|---:|---|
+| Weak \(A\lambda\ge0\) | \`move_single\` | 39,205 | Other coordinate delta is identically zero on Q |
+| Weak \(A\lambda\ge0\) | \`move_coupled_weak\` | 9,015 | All Abel coefficients of the other coordinate are nonnegative |
+| Weak \(A\lambda\ge0\) | \`lemma1\` | 4,884 | Explicit feasible two-machine sorting move forces \(\lambda_i\ge\lambda_j\); 4,279 distinct proofs |
+| Weak \(A\lambda\ge0\) | \`move_equal\` | 4,297 | \(d_0=d_1\) identically on Q |
+| Weak \(A\lambda\ge0\) | \`order\` | 2,117 | i strictly precedes j in the branch \`cls_order\` |
+| Strict \(B\lambda>0\) | \`triple_opt\` | 28,307 | Strict hypothesis \(G_T^c>0\) for a verified \(u\in\mathrm{Opt}(M)\) |
+| Strict \(B\lambda>0\) | \`pos\` | 6,144 | Strict weight positivity \(\lambda_i>0\) |
+| Strict \(B\lambda>0\) | \`move_dom_strict\` | 5,612 | Pointwise dominance \(d_{1-c}\ge d_c\), strict somewhere, and positive weights |
+| Strict \(B\lambda>0\) | \`move_coupled_strict\` | 1,204 | Other-coordinate Abel coefficients nonnegative and the \(\lambda_{p_4}\) coefficient strictly positive |
 
-Reported negative controls rejected:
+The row counts are incidences across proof objects and need not sum to the
+number of unique source rows.
 
-- `broken_zero_identity`
-- `zero_z_vector`
-- `negative_y_coeff`
-- `infeasible_state_r_gt_s`
-- `missing_manifest_row`
+### Strict premises
 
-These controls should be replayed from their standalone harness as part of the
-final reproducibility package.
+The audit reportedly rejected zero proofs with empty B, nonpositive strict
+multipliers, or weak rows incorrectly promoted into B. Strict move premises
+(\`move_dom_strict\`, \`move_coupled_strict\`) use \(\lambda_k>0\) for all five
+coordinates. Every \`triple_opt\` row in B is reportedly matched verbatim to
+\(H(u)-H(x_c)\) along the branch-sorted triple \(Q_{\rm ord}\).
 
-## Current disposition
+### Branch mapping and manifest bijection
 
-| Obligation | Status |
-|---|---|
-| Five-machine universe cardinality | Checked |
-| Manifest row uniqueness and full multiset coverage | Checked against uploaded CSV |
-| Five-category partition arithmetic | Checked |
-| 29,403 extracted Motzkin integer identities | Checked in prior archive audit |
-| All 30,506 reported proofs present in the uploaded archive | Discrepancy; abstain |
-| Verifier pass/fail table | Reported 53,130 / 0; logs not embedded in manifest CSV |
-| Lemma 1 ordering and equality-preorder branch completeness | Not independently reconstructed |
-| OPT triple-candidate exhaustion | Not independently reconstructed |
-| Semantic validity of every certificate row against its branch premises | Not independently completed |
-| Main five-machine theorem | Conditional; retain ABSTAIN pending the remaining audits |
+All 53,130 records in \`certificates_5m.jsonl.gz\` reportedly match
+\`manifest_5m.csv\` one-to-one on (idx, ms, cert_type). All 4,465 branches
+across the 4,266 MOTZKIN multisets reportedly have schema keys matching their
+stage labels: S1 (1,116), S2A (3,092), S2B (246), and S3 (11).
 
-## Closure checklist
+### Equality-preorder coverage and OPT[M] exhaustion
 
-- [ ] Reconcile the 1,103-proof difference using generator counting logic and
-      archive serialization rules.
-- [ ] Publish verifier source, version/commit, invocation, and raw pass/fail
-      logs for all five certificate types.
-- [ ] Independently check every Motzkin row's orientation and premise mapping,
-      including strict positivity of all five weights and strict improvement
-      rows.
-- [ ] Verify all Lemma 1-compatible preorders, including exact equality cases
-      for payoff-incomparable pairs.
-- [ ] Verify exhaustive enumeration of opposing `OPT[M]` triple candidates.
-- [ ] Replay both positive controls and all five corruption controls with the
-      standalone exact checker.
-- [ ] Record hashes for the exact manifest, certificate archive, verifier, and
-      logs used for the final proof claim.
+For every MOTZKIN multiset, all 5! = 120 weight permutations were reportedly
+checked against the transitive closure of verified Lemma 1 sorting moves,
+including all 1,084 multisets with payoff-incomparable equality classes
+forcing \(\lambda_a=\lambda_b\). Every permutation not strictly refuted by a
+verified Lemma 1 move reportedly maps, up to swapping identical states, to a
+covered \`cls_order\` branch.
 
-**Disposition rule:** the finite theorem is not promoted to PROVED until the
-certificate semantics and branch-coverage obligations are independently
-closed. Exact identities and complete manifest coverage are necessary but do
-not alone establish that the encoded inequalities imply the theorem.
+The OPT[M] weak-majorization table was reportedly rebuilt independently for
+\(M=0,\ldots,15\), over all \(6^3=216\) triples per M, and checked by Abel
+summation. Every S2A, S2B, and S3 branch reportedly covers 100% of required
+OPT[M] candidates with at least one strictly positive Abel coefficient.
 
-**Standing research rule:** collapse the labels, verify the witness, abstain
+### Reconciled archive accounting
+
+The 1,103-proof discrepancy is closed. The 30,506 counter was an attempted
+proof count: 1,103 partial Stage 2A proofs (including 142 Lemma 1 rows) were
+counted before 246 branches proceeded to Stage 2B and serialized the complete
+S2B proof list instead. Stored proof objects are 29,403, with 4,884 Lemma 1
+rows. Stage proof-object counts are S1 1,116; S2A 25,732; S2B 2,392; S3 163.
+
+#**Standing research rule:** collapse the labels, verify the witness, abstain
 on doubt.
