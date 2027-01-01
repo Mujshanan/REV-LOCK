@@ -22,7 +22,7 @@ The supplied manifest partitions this universe as follows:
 | `LEMMA1_2` | 5,421 | 5,421 / 0 | Yes; explicit two-machine sorting move checked per case |
 | `UNIV_3` | 2,636 | 2,636 / 0 | Yes; every Lemma 1-compatible triple ordering checked |
 | `NO_OPPOSING_MARGINAL` | 1,436 | 1,436 / 0 | Yes; checked against the `OPT[M]` table for (M=0,\ldots,15) |
-| `MOTZKIN` | 4,266 | 4,266 / 0 | Yes; 5,026 of 30,506 reported Motzkin proofs cite a Lemma 1 row |
+| `MOTZKIN` | 4,266 | 4,266 / 0 | Yes; 4,884 stored Motzkin proof rows cite Lemma 1 |
 | **Total** | **53,130** | **53,130 / 0** | — |
 
 The counts sum exactly to 53,130. The uploaded manifest CSV was independently
@@ -41,7 +41,7 @@ multisets, and the five category counts above.
 
 Reported additional statistics:
 
-- 30,506 exact Motzkin proofs.
+- 29,403 stored exact Motzkin proof objects (30,506 attempted, including 1,103 discarded partial Stage 2A proofs).
 - No unresolved multisets.
 - No four-machine fallback cases.
 - Maximum support: 6.
