@@ -49,25 +49,43 @@ Reported additional statistics:
 - Certificate archive size: 879,232 bytes.
 - Manifest size: 3,131,280 bytes.
 
-## Evidence boundary and unresolved archive discrepancy
+## Motzkin stage accounting and reconciliation
 
-An earlier direct structural audit of the uploaded gzip JSONL found exactly
-53,130 records and checked 29,403 extractable Motzkin proof objects using
-integer arithmetic. All 29,403 extracted identities passed. The extracted
-stage totals were S1 1,116, S2A 25,732, S2B 2,392, and S3 163.
+Keep three quantities distinct:
 
-This differs from the reported total of 30,506 proof objects by 1,103.
-The per-stage multiset counts agree, but the proof-object count does not.
-Possible explanations include a difference between generator-side subproof
-counting and serialized proof-object counting, or an incomplete archive.
-This discrepancy remains open and must not be silently erased.
+- **Terminal manifest category:** 4,266 multisets are classified as MOTZKIN.
+- **Stage branches:** S1 = 1,116; S2A = 3,092; S2B = 246; S3 = 11; total = 4,465.
+- **Stored proof objects:** S1 = 1,116; S2A = 25,732; S2B = 2,392; S3 = 163; total = 29,403.
 
-The supplied verifier table reports 53,130 passes and zero failures. The
-manifest CSV independently establishes row coverage and category counts, but
-does not itself contain verifier logs, individual Motzkin row data, or the
-semantic interpretation of every inequality. Therefore the pass/fail table
-and Lemma 1 usage are recorded as supplied audit results, not as independently
-replayed results from the CSV alone.
+| Stage | Branches | Stored and verified proof objects |
+|---|---:|---:|
+| S1 | 1,116 | 1,116 |
+| S2A | 3,092 | 25,732 |
+| S2B | 246 | 2,392 |
+| S3 | 11 | 163 |
+| **Total** | **4,465** | **29,403** |
+
+### Reconciliation of the former 1,103-proof discrepancy
+
+The generator explanation identifies the exact cause. In generate_5m_package.py, solve_preorder called track_proof on each partial Stage 2A proof as soon as it was found. For the 246 branches where Stage 2A did not eliminate every coordinate-0 candidate, generation proceeded to Stage 2B and emitted {"stage": "S2B", "proofs": proofs_2b}. That saved S2B record replaced the partial Stage 2A proof list for that branch. The partial proofs remained in running statistics but were not serialized.
+
+Exactly 1,103 partial Stage 2A proofs were counted but not stored. They contained 142 Lemma 1 rows. They are not needed for the final proof package: the complete Stage 2B refutation independently establishes that no coordinate-1 triple improvement exists for the relevant preorder.
+
+Corrected accounting:
+- Earlier attempted-proof counter: 30,506.
+- Discarded partial Stage 2A attempts: 1,103.
+- Stored proof objects: 30,506 - 1,103 = **29,403**.
+- Lemma 1 rows in stored proofs: **4,884**.
+- Earlier Lemma 1 counter: 5,026; difference **142**, exactly the discarded partial rows.
+- Maximum support: 6; maximum integer coefficient: 1,293; denominator: 1.
+
+The archive certificates_5m.jsonl.gz and manifest manifest_5m.csv are reported unchanged. The supplied verify_5m_package.py result is 53,130 passes and zero failures. The previous direct structural audit extracted 29,403 Motzkin proof objects from the gzip archive and checked all 29,403 exact integer identities successfully. The count is reconciled; it is not an unresolved missing-proof discrepancy.
+
+## Archive and verifier evidence boundary
+
+The manifest independently establishes 53,130 rows, unique indices, unique canonical multisets, and the five category counts. The archive audit establishes 29,403 extractable Motzkin proof objects and exact integer identity checks for all of them. The supplied full-package verifier result is 53,130 passes and zero failures.
+
+The remaining evidence boundary is semantic rather than numerical: the manifest does not itself encode every verifier output or prove that each encoded inequality has the intended interpretation and branch premises. Independent reconstruction of all branch premises and exhaustive candidate coverage remains a separate obligation.
 
 ## Controls
 
